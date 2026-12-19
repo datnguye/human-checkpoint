@@ -3,7 +3,7 @@
 # human-checkpoint
 
 [![CI](https://github.com/datnguye/human-checkpoint/actions/workflows/ci.yml/badge.svg)](https://github.com/datnguye/human-checkpoint/actions/workflows/ci.yml)
-[![release](https://img.shields.io/github/v/release/datnguye/human-checkpoint?color=a63f1b)](https://github.com/datnguye/human-checkpoint/releases)
+[![npm](https://img.shields.io/npm/v/human-checkpoint?color=a63f1b)](https://www.npmjs.com/package/human-checkpoint)
 [![demo](https://img.shields.io/badge/demo-play-d9772b)](https://datnguye.github.io/human-checkpoint/)
 [![coverage](https://img.shields.io/badge/coverage-100%25-2f6f6b)](https://github.com/datnguye/human-checkpoint/blob/main/package.json)
 [![dependencies](https://img.shields.io/badge/dependencies-0-2f6f6b)](https://github.com/datnguye/human-checkpoint/blob/main/package.json)
@@ -16,8 +16,12 @@ A captcha you win by scoring a basket. The server replays the shot and judges ho
 **[Play the demo](https://datnguye.github.io/human-checkpoint/)**
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/gh/datnguye/human-checkpoint@1.0.0/src/widget/index.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/human-checkpoint@1.0.0/src/widget/index.js"></script>
 <human-checkpoint name="checkpoint" endpoint="/checkpoint" required></human-checkpoint>
+```
+
+```sh
+npm install human-checkpoint
 ```
 
 ```js

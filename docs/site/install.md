@@ -12,7 +12,7 @@ Works in plain HTML, WordPress, React, Vue, or that PHP form nobody dares to tou
 
 ```html
 <script type="module"
-  src="https://cdn.jsdelivr.net/gh/datnguye/human-checkpoint@1.0.0/src/widget/index.js"></script>
+  src="https://cdn.jsdelivr.net/npm/human-checkpoint@1.0.0/src/widget/index.js"></script>
 
 <form action="/signup" method="post">
   <human-checkpoint name="checkpoint" required
@@ -23,7 +23,7 @@ Works in plain HTML, WordPress, React, Vue, or that PHP form nobody dares to tou
 </form>
 ```
 
-The script comes from jsDelivr, a public CDN. To keep every request on your own domain, copy `src/widget/` and `src/rules/` to your site, side by side, and point the script there.
+The script comes from jsDelivr, a public CDN. To keep every request on your own domain, copy `src/widget/` and `src/rules/` from the npm package to your site, side by side, and point the script there. With a bundler, `import 'human-checkpoint/widget'` does it.
 
 ### Another way in
 
@@ -34,7 +34,7 @@ The widget fires `verified` (`event.detail.pass`) and `shot` (`event.detail.outc
 ## 2. The server
 
 ```sh
-npm install github:datnguye/human-checkpoint#1.0.0
+npm install human-checkpoint
 ```
 
 ```js
