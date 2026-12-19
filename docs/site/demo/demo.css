@@ -31,3 +31,7 @@
   margin: 0 0.4rem 0.4rem 0;
   cursor: pointer;
 }
+
+.demo label {
+  width: 100%;
+}
