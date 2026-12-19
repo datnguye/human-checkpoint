@@ -1,3 +1,7 @@
+---
+hide: [navigation]
+---
+
 # Install
 
 You need two things: the widget in your page and the checkpoint on your server.
@@ -7,17 +11,23 @@ You need two things: the widget in your page and the checkpoint on your server.
 Works in plain HTML, WordPress, React, Vue, or that PHP form nobody dares to touch.
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/gh/datnguye/human-checkpoint@1.0.0/src/widget/index.js"></script>
+<script type="module"
+  src="https://cdn.jsdelivr.net/gh/datnguye/human-checkpoint@1.0.0/src/widget/index.js"></script>
 
 <form action="/signup" method="post">
-  <human-checkpoint name="checkpoint" endpoint="https://your-server/checkpoint" required>
+  <human-checkpoint name="checkpoint" required
+    endpoint="https://your-server/checkpoint">
     <a href="mailto:help@example.com">Can't drag? Email us</a>
   </human-checkpoint>
   <button>Sign up</button>
 </form>
 ```
 
-Not everyone can drag a ball, so always put another way in between the tags.
+The script comes from jsDelivr, a public CDN. To keep every request on your own domain, copy `src/widget/` and `src/rules/` to your site, side by side, and point the script there.
+
+### Another way in
+
+Not everyone can drag a ball. Whatever you put between the tags is always visible: an email link, a support page, a phone number.
 
 The widget fires `verified` (`event.detail.pass`) and `shot` (`event.detail.outcome`).
 
@@ -32,7 +42,9 @@ import http from 'node:http';
 import { createCheckpoint } from 'human-checkpoint';
 import { nodeListener } from 'human-checkpoint/node';
 
-const checkpoint = createCheckpoint({ secret: process.env.CHECKPOINT_SECRET });
+const checkpoint = createCheckpoint({
+  secret: process.env.CHECKPOINT_SECRET,
+});
 http.createServer(nodeListener(checkpoint.fetch)).listen(8787);
 ```
 

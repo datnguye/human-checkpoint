@@ -1,3 +1,7 @@
+---
+hide: [navigation]
+---
+
 # How it works
 
 1. The server signs a **challenge**: a random hoop near the top, a random ball near the bottom, 5 shots, 5 minutes.
@@ -23,4 +27,6 @@
 
 ## Privacy
 
-Only pointer samples around one shot are sent, to your own server, and they're dropped after the verdict. No cookies, no fingerprints, no third party.
+Only pointer samples around one shot are sent, and only to your own server, which drops them after the verdict. No cookies, no fingerprints.
+
+The widget's script is a separate matter: loaded from jsDelivr, the CDN sees the visitor's IP address, as any CDN does. [Host it yourself](install.md#1-the-page) to avoid that. This documentation site also loads its fonts from Google.

@@ -6,14 +6,39 @@ const checkpoint = createCheckpoint({ secret: crypto.randomUUID(), explain: true
 const form = document.querySelector('#demo');
 const result = document.querySelector('#result');
 const rows = document.querySelector('#log tbody');
+const latest = document.querySelector('#latest');
 
 form.querySelector('human-checkpoint').transport = checkpoint.fetch;
 
+const CLUES = {
+  untrusted: 'made by a script',
+  webdriver: 'an automated browser',
+  clock: 'longer than the time that passed',
+  few: 'hardly any samples',
+  rushed: 'too quick',
+  jump: 'one giant step',
+  smooth: 'no tremor',
+  approach: 'appeared on the ball',
+  straight: 'a perfectly straight pull',
+  even: 'steps all the same length',
+  oneway: 'never corrected the aim',
+};
+const SHOWN = 3;
+
+function cluesOf(signals) {
+  if (!signals) return 'a miss is not judged';
+  if (!signals.length) return 'nothing';
+  const more = signals.length > SHOWN ? `, and ${signals.length - SHOWN} more` : '';
+  const clues = signals.slice(0, SHOWN).map((signal) => CLUES[signal]);
+  return clues.join(', ') + more;
+}
+
 function log(who, { outcome, signals }) {
-  if (rows.querySelector('[colspan]')) rows.replaceChildren();
+  const clues = cluesOf(signals);
   const row = rows.insertRow(0);
-  const seen = signals?.join(', ') || (signals ? 'none' : 'not judged');
-  for (const text of [who, outcome, seen]) row.insertCell().textContent = text;
+  for (const text of [who, outcome, clues]) row.insertCell().textContent = text;
+  rows.parentElement.hidden = false;
+  latest.textContent = `${who}: ${outcome}. What gave it away: ${clues}.`;
 }
 
 async function ask(route, body) {
@@ -22,15 +47,17 @@ async function ask(route, body) {
 }
 
 async function send(button) {
-  const name = button.dataset.agent;
-  button.disabled = true;
+  if (button.ariaDisabled === 'true') return;
+  const [who] = button.textContent.split(':');
+  button.ariaDisabled = 'true';
+  latest.textContent = `${who} is shooting…`;
   const { challenge, court } = await ask('challenge', { aspect: innerWidth / innerHeight });
-  const trace = AGENTS[name](court);
+  const trace = AGENTS[button.dataset.agent](court);
   await new Promise((resolve) => {
     setTimeout(resolve, trace.pull.at(-1)[2]);
   });
-  log(`Agent: ${name}`, await ask('shot', { challenge, trace }));
-  button.disabled = false;
+  log(who, await ask('shot', { challenge, trace }));
+  button.ariaDisabled = 'false';
 }
 
 form.addEventListener('shot', ({ detail }) => log('You', detail));
