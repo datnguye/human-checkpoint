@@ -16,7 +16,7 @@ A captcha you win by scoring a basket. The server replays the shot and judges ho
 **[Play the demo](https://datnguye.github.io/human-checkpoint/)**
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/human-checkpoint@1.0.0/src/widget/index.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/human-checkpoint@1/src/widget/index.js"></script>
 <human-checkpoint name="checkpoint" endpoint="/checkpoint" required></human-checkpoint>
 ```
 

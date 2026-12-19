@@ -12,7 +12,7 @@ Works in plain HTML, WordPress, React, Vue, or that PHP form nobody dares to tou
 
 ```html
 <script type="module"
-  src="https://cdn.jsdelivr.net/npm/human-checkpoint@1.0.0/src/widget/index.js"></script>
+  src="https://cdn.jsdelivr.net/npm/human-checkpoint@1/src/widget/index.js"></script>
 
 <form action="/signup" method="post">
   <human-checkpoint name="checkpoint" required
