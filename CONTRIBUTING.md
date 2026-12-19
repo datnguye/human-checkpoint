@@ -19,5 +19,5 @@ git clone https://github.com/datnguye/human-checkpoint.git
 cd human-checkpoint
 git config core.hooksPath .claude/githooks
 npm install
-npx playwright install chromium
+npx playwright install chromium firefox webkit
 ```

@@ -9,7 +9,7 @@ Run these in order and stop at the first failure:
 
 1. `node .claude/hooks/check.mjs` and `node --test 'tests/hooks/*.test.mjs'`
 2. `npm run lint`
-3. `npm test` (needs `npx playwright install chromium` once)
+3. `npm test` (needs `npx playwright install chromium firefox webkit` once)
 4. If the widget or the demo changed: run `npm start`, play it and walk `docs/agentic/practices/ui.md`.
 5. `node .claude/hooks/spec-guard.mjs`
 

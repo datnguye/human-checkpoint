@@ -1,15 +1,19 @@
 import { GRAB_RADIUS, MIN_PULL } from '../rules/court.js';
-import { cutPull, fly, pullOf, STEPS_PER_SECOND } from '../rules/flight.js';
+import { cutPull, fly, POWER, pullOf, STEPS_PER_SECOND } from '../rules/flight.js';
 import { MAX_APPROACH, MAX_PULL_SAMPLES } from '../rules/trace.js';
 import { drawScene } from './scene.js';
 import { createView } from './view.js';
 
-const SNAP_MS = 70;
+/** A quarter swing of the bands: from the hand back to rest, where the ball leaves them at launch speed. */
+const SWING_MS = (1000 * Math.PI) / 2 / POWER;
+const AFTER_FLOOR = 0.35 * STEPS_PER_SECOND;
+const FADE = 0.15 * STEPS_PER_SECOND;
 const CHEER_MS = 1000;
-const PREVIEW_EVERY = 9;
-const TRAIL_EVERY = 7;
-const STILL = { angle: 0, amount: 0 };
+const PREVIEW_EVERY = 11;
+const TRAIL_EVERY = 8;
+const ROUND = { angle: 0, amount: 0 };
 
+const lerp = (from, to, s) => from + (to - from) * s;
 const every = (points, count) => points.filter((_, i) => i > 0 && i % count === 0);
 
 /** One visit to the court: from opening the dialog to closing it. */
@@ -221,7 +225,7 @@ export class Game {
 
   #frame(changes) {
     const rest = this.#court.ball;
-    const still = { ball: rest, held: rest, dots: [], trail: [], spin: 0, stretch: STILL, inFront: false, sway: 0 };
+    const still = { ball: rest, held: rest, dots: [], trail: [], turn: 0, squash: ROUND, sway: 0, shake: 0, fade: 1 };
     return { court: this.#court, ...still, confetti: null, ...changes };
   }
 
@@ -236,42 +240,52 @@ export class Game {
     const hand = this.#hand();
     const pull = pullOf(this.#pull);
     const worthIt = Math.hypot(pull.x, pull.y) >= MIN_PULL;
-    const dots = worthIt ? every(fly(ball, hoop, pull).path, PREVIEW_EVERY) : [];
+    const dots = worthIt ? this.#preview(fly(ball, hoop, pull)) : [];
     return this.#frame({ ball: hand, held: hand, dots });
   }
 
+  #preview({ path, hits }) {
+    return every(path.slice(0, hits[0]?.step), PREVIEW_EVERY);
+  }
+
   #flying(now) {
-    const { path, basket, start, landed } = this.#flight;
+    const { path, basket, floor, hits, start, landed } = this.#flight;
     const rest = this.#court.ball;
     const sinceRelease = Math.max(0, now - start);
-    if (sinceRelease < SNAP_MS) {
+    if (sinceRelease < SWING_MS) {
       const hand = this.#hand();
-      const s = sinceRelease / SNAP_MS;
-      const snapping = { x: hand.x + (rest.x - hand.x) * s, y: hand.y + (rest.y - hand.y) * s };
-      return this.#frame({ ball: snapping, held: snapping });
+      const s = 1 - Math.cos((POWER * sinceRelease) / 1000);
+      const swinging = { x: lerp(hand.x, rest.x, s), y: lerp(hand.y, rest.y, s) };
+      return this.#frame({ ball: swinging, held: swinging });
     }
-    const index = Math.floor(((sinceRelease - SNAP_MS) / 1000) * STEPS_PER_SECOND);
-    if (index >= path.length) landed();
-    const at = Math.min(index, path.length - 1);
-    const ball = path[at];
-    const previous = path[Math.max(0, at - 1)];
-    const speed = Math.hypot(ball.x - previous.x, ball.y - previous.y);
-    const sinceBasket = (index - basket) / STEPS_PER_SECOND;
-    const wobble = Math.exp(-sinceRelease / 120) * Math.sin(sinceRelease / 18) * 18;
+    const seconds = (sinceRelease - SWING_MS) / 1000;
+    const step = Math.min(seconds * STEPS_PER_SECOND, path.length - 1);
+    const done = floor < 0 ? path.length - 1 : Math.min(floor + AFTER_FLOOR, path.length - 1);
+    if (step >= done) landed();
+    const at = Math.floor(step);
+    const from = path[at];
+    const to = path[Math.min(at + 1, path.length - 1)];
+    const ball = { x: lerp(from.x, to.x, step - at), y: lerp(from.y, to.y, step - at) };
+    const sinceBasket = (step - basket) / STEPS_PER_SECOND;
     return this.#frame({
       ball,
-      held: { x: rest.x, y: rest.y + wobble },
-      spin: (ball.x - rest.x) / 60,
-      inFront: ball.y <= previous.y,
+      held: { x: rest.x, y: rest.y - Math.exp(-8 * seconds) * Math.sin(50 * seconds) * 22 },
+      turn: from.turn,
       sway: basket > 0 && sinceBasket > 0 ? Math.exp(-3 * sinceBasket) * Math.sin(14 * sinceBasket) : 0,
-      ...(this.#calm ? {} : this.#flourish(path.slice(0, at), ball, previous, speed, now)),
+      fade: basket > 0 ? 1 : Math.min(1, Math.max(0, (done - step) / FADE)),
+      ...(this.#calm ? {} : this.#flourish({ path, hits, floor }, step, now)),
     });
   }
 
-  #flourish(flown, ball, previous, speed, now) {
+  #flourish({ path, hits, floor }, step, now) {
+    const at = Math.floor(step);
+    const { squash, squashAngle } = path[at];
+    const knock = hits.findLast((hit) => hit.hoop && hit.step <= step);
+    const sinceKnock = knock ? (step - knock.step) / STEPS_PER_SECOND : 0;
     return {
-      trail: every(flown, TRAIL_EVERY),
-      stretch: { angle: Math.atan2(ball.y - previous.y, ball.x - previous.x), amount: Math.min(0.18, speed / 90) },
+      trail: every(path.slice(0, floor < 0 ? at : Math.min(at, floor)), TRAIL_EVERY),
+      squash: { angle: squashAngle, amount: squash },
+      shake: Math.exp(-7 * sinceKnock) * Math.sin(45 * sinceKnock),
       confetti: this.#cheering === null ? null : Math.max(0, now - this.#cheering) / 1000,
     };
   }

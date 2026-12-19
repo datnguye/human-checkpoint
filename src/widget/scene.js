@@ -1,4 +1,5 @@
-import { BALL_RADIUS, RIM_RADIUS } from '../rules/court.js';
+import { BALL_RADIUS, HEIGHT, NET_DEPTH, RIM_RADIUS } from '../rules/court.js';
+import { BOARD, sideOf } from '../rules/flight.js';
 
 const ORANGE = '#f0852d';
 const DARK = '#3a1d0b';
@@ -7,7 +8,6 @@ const WOOD = '#a8692f';
 const BAND = '#4a2412';
 const CONFETTI = ['#f0852d', '#ffd166', '#62cf8c', '#6db3ff', '#ff8fa3'];
 const FORK = 50;
-const NET_DEPTH = 90;
 
 function line(ctx, points, width, colour) {
   ctx.beginPath();
@@ -30,20 +30,30 @@ function outlinedDot(ctx, x, y, radius) {
   dot(ctx, x, y, radius, '#fff');
 }
 
-function drawBackboard(ctx, { x, y }) {
-  ctx.lineWidth = 6;
-  ctx.fillStyle = '#f7f9fc';
-  ctx.strokeStyle = '#c9d1de';
-  ctx.beginPath();
-  ctx.roundRect(x - 105, y - 130, 210, 140, 8);
-  ctx.fill();
-  ctx.stroke();
-  ctx.strokeStyle = RED;
-  ctx.strokeRect(x - 42, y - 72, 84, 60);
+function drawBackboard(ctx, { x, y }, side) {
+  const front = x + side * BOARD.gap;
+  const bar = [
+    [front, y - BOARD.above],
+    [front, y + BOARD.below],
+  ];
+  const support = [
+    [front, y - 70],
+    [front + side * 34, y - 70],
+  ];
+  const mark = [
+    [front - side * 5, y - 75],
+    [front - side * 5, y - 22],
+  ];
+  line(ctx, support, 16, '#76829a');
+  ctx.lineCap = 'butt';
+  line(ctx, bar, 2 * BOARD.thickness + 2, '#8e99ad');
+  line(ctx, bar, 2 * BOARD.thickness - 2, '#f7f9fc');
+  line(ctx, mark, 5, RED);
+  ctx.lineCap = 'round';
 }
 
 /** `sway` pushes the bottom of the net sideways and down while a ball passes through. */
-function drawNet(ctx, { x, y }, sway) {
+function drawNet(ctx, { x, y }, side, sway) {
   const at = (across, down) => [
     x + across * RIM_RADIUS * (1 - 0.4 * down) + sway * 14 * down,
     y + NET_DEPTH * down * (1 + Math.abs(sway) * 0.25),
@@ -53,20 +63,30 @@ function drawNet(ctx, { x, y }, sway) {
   line(
     ctx,
     [
-      [x - RIM_RADIUS, y],
-      [x + RIM_RADIUS, y],
+      [x - side * RIM_RADIUS, y],
+      [x + side * (BOARD.gap - BOARD.thickness), y],
     ],
     10,
     RED,
   );
 }
 
-function drawBall(ctx, { x, y }, spin, { angle, amount }) {
+/** The closer the ball is to the floor, the smaller and darker its shadow. */
+function drawShadow(ctx, { x, y }, fade) {
+  const height = Math.max(0, HEIGHT - BALL_RADIUS - y) / HEIGHT;
+  ctx.beginPath();
+  ctx.ellipse(x, HEIGHT - 5, BALL_RADIUS * (0.9 + height), 5, 0, 0, 2 * Math.PI);
+  ctx.fillStyle = `rgb(0 0 0 / ${0.5 * (1 - height) * fade})`;
+  ctx.fill();
+}
+
+/** `squash` flattens the ball against what it hit: `angle` points away from the hit. */
+function drawBall(ctx, { x, y }, turn, { angle, amount }) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
-  ctx.scale(1 + amount, 1 - amount);
-  ctx.rotate(spin - angle);
+  ctx.scale(1 - amount, 1 + amount);
+  ctx.rotate(turn - angle);
   dot(ctx, 0, 0, BALL_RADIUS, ORANGE);
   ctx.lineWidth = 3;
   ctx.strokeStyle = DARK;
@@ -140,19 +160,32 @@ function drawConfetti(ctx, { x, y }, seconds) {
   ctx.globalAlpha = 1;
 }
 
+function drawHoop(ctx, hoop, side, shake, draw) {
+  ctx.save();
+  ctx.translate(hoop.x + side * BOARD.gap, hoop.y);
+  ctx.rotate(shake * 0.05);
+  ctx.translate(-hoop.x - side * BOARD.gap, -hoop.y);
+  draw();
+  ctx.restore();
+}
+
 /** Draw one frame. Everything that moves is in `frame`; nothing is remembered between frames. */
-export function drawScene(ctx, { court, ball, held, dots, trail, spin, stretch, inFront, sway, confetti }) {
+export function drawScene(ctx, frame) {
+  const { court, ball, held, dots, trail, turn, squash, sway, shake, fade, confetti } = frame;
   const { hoop, ball: rest } = court;
+  const side = sideOf(rest, hoop);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  drawBackboard(ctx, hoop);
-  if (inFront) drawNet(ctx, hoop, sway);
+  drawHoop(ctx, hoop, side, shake, () => drawBackboard(ctx, hoop, side));
   for (const [i, { x, y }] of trail.entries()) outlinedDot(ctx, x, y, [6, 10, 4][i % 3]);
   for (const [i, { x, y }] of dots.entries()) outlinedDot(ctx, x, y, Math.max(3, 8 - i * 0.3));
+  drawShadow(ctx, ball, fade);
   drawFork(ctx, rest);
   drawBand(ctx, rest, 1, held);
-  drawBall(ctx, ball, spin, stretch);
+  ctx.globalAlpha = fade;
+  drawBall(ctx, ball, turn, squash);
+  ctx.globalAlpha = 1;
   drawBand(ctx, rest, -1, held);
-  if (!inFront) drawNet(ctx, hoop, sway);
+  drawHoop(ctx, hoop, side, shake, () => drawNet(ctx, hoop, side, sway));
   if (confetti !== null) drawConfetti(ctx, hoop, confetti);
 }

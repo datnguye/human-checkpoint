@@ -15,13 +15,20 @@ for (const [shape, aspect] of [
     for (let i = 0; i < 500; i += 1) {
       const { width, hoop, ball } = createCourt(aspect, random);
       assert.ok(width >= 450 && width <= 2400);
-      for (const { x } of [hoop, ball]) assert.ok(x >= 120 && x <= width - 120);
+      assert.ok(hoop.x >= 120 && hoop.x <= width - 120 && ball.x >= 70 && ball.x <= width - 70);
       assert.ok(hoop.y >= 160 && hoop.y <= 300 && ball.y >= 700 && ball.y <= 760);
-      assert.ok(Math.abs(hoop.x - ball.x) <= 700);
+      const apart = Math.abs(hoop.x - ball.x);
+      assert.ok(apart >= 199.9 && apart <= 700.1);
       assert.ok(fly(ball, hoop, aim({ ball, hoop })).basket > 0);
     }
   });
 }
+
+test('the hoop is on either side of the ball', () => {
+  const random = seeded(7);
+  const sides = Array.from({ length: 50 }, () => createCourt(0.46, random)).map(({ hoop, ball }) => hoop.x > ball.x);
+  assert.ok(sides.includes(true) && sides.includes(false));
+});
 
 test('the hoop and the ball move between courts', () => {
   const random = seeded(1);

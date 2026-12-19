@@ -14,7 +14,9 @@ human-checkpoint asks a visitor to score one **basket** before a form goes throu
 - `endpoint` is where the checkpoint is mounted. `name` is the form field that carries the **pass**. With `required`, the form can't be submitted without one.
 - The widget shows one button, *I'm human*. Clicking it opens the **court** over the whole page, with the page still visible behind.
 - The **hoop** is at a random place near the top of the window, the ball in a slingshot at a random place near the bottom. Both move with every new **challenge**.
-- The visitor drags the ball back and lets go. While they pull, the bands stretch and dots show the whole flight. The ball then flies, spins, leaves a trail, stretches with its speed, and bounces off the rim.
+- The visitor drags the ball back and lets go. While they pull, the bands stretch and dots show the whole flight. The dots stop at the first thing the ball would hit.
+- On release the bands speed the ball up until it leaves them at launch speed. It flies, spins and leaves a trail. When it hits something it's squashed for a moment and its spin changes; the hoop shakes when hit.
+- The next shot starts shortly after the ball first hits the floor.
 - A pull shorter than 20 units puts the ball back and costs nothing.
 - **Outcomes:**
   - *basket*: the net swishes, confetti falls, the court closes, and the button becomes *Verified*. The widget fires `verified` with the pass in `detail.pass`.
@@ -26,18 +28,21 @@ human-checkpoint asks a visitor to score one **basket** before a form goes throu
 - Escape and the close button leave the court. Focus returns to the button.
 - The widget goes back to unverified when the pass expires, and when the form is reset.
 - The button follows the page's light or dark `color-scheme`.
-- Status messages reach screen readers. With reduced motion there is no confetti, trail or stretch.
+- Status messages reach screen readers. With reduced motion there is no confetti, trail, squash or shaking.
 - Dragging isn't possible for everyone. The site puts its own other way in (an email link, a support address) in the widget's slot, and the widget always shows it.
 - `transport` is a property that replaces `fetch`, for pages that bring their own.
+
+The widget works in current Chrome, Edge, Firefox and Safari, and with the checkpoint on another origin.
 
 ## Court
 
 The court is 1000 units high and as wide as the window's shape makes it, between 450 and 2400 units. It's scaled to fit the window, so every screen plays the same game.
 
-- The hoop and the ball are at least 120 units from the sides and at most 700 units apart sideways. The hoop is 160 to 300 units from the top, the ball 700 to 760.
+- The hoop is seen from the side, its backboard on the side away from the ball. It's at least 120 units from the sides, the ball at least 70. They're 200 to 700 units apart sideways, so the ball never comes up through the net. The hoop is 160 to 300 units from the top, the ball 700 to 760.
 - The **pull** is the vector from where the visitor grabbed to where they let go, cut at 240 units. The ball leaves in the opposite direction, faster the longer the pull.
 - The flight is the same on the widget and the server: the same code with a fixed time step.
-- A basket is the ball's centre falling through the rim. The ball passes in front of the hoop on its way up.
+- The rim, the backboard and the floor are solid: the ball bounces off and loses speed. A bank shot counts. The net slows the ball down.
+- A basket is the ball's centre falling through the rim.
 - Every challenge can be solved.
 
 ## Checkpoint

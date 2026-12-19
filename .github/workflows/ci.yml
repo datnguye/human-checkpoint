@@ -20,7 +20,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium-headless-shell
+      - run: npx playwright install --with-deps chromium-headless-shell firefox webkit
       - run: node .claude/hooks/check.mjs
       - run: npm run lint
       - run: npm test

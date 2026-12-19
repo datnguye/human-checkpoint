@@ -11,7 +11,7 @@ A basketball game instead of a captcha: a Web Component for any page, and a serv
 |---|---|
 | `npm start` | The docs and the demo, on http://localhost:8000 (needs `uv`) |
 | `npm run lint` | Format and lint (`npm run format` fixes) |
-| `npm test` | Every test, in Node and Chromium, 100% coverage of `src/` (`npx playwright install chromium` once) |
+| `npm test` | Every test, in Node, Chromium, Firefox and WebKit, 100% coverage of `src/` (`npx playwright install chromium firefox webkit` once) |
 | `node .claude/hooks/check.mjs` | Script syntax, proposal names, retired terms |
 | `node .claude/hooks/spec-guard.mjs [--base <ref>]` | `src/` changed → contract and tests must change too |
 

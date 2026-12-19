@@ -7,6 +7,7 @@ import { chromium } from 'playwright';
 import { createCheckpoint } from '../src/server/checkpoint.js';
 import { nodeListener } from '../src/server/node.js';
 import { createView } from '../src/widget/view.js';
+import { humanTrace, seeded } from './traces.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const FORM = `<!DOCTYPE html><title>Form</title><script type="module" src="/src/widget/index.js"></script>
@@ -59,7 +60,8 @@ export async function visit(browser, origin, play, options = {}) {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.coverage.startJSCoverage();
+  const isChromium = browser.browserType().name() === 'chromium';
+  if (isChromium) await page.coverage.startJSCoverage();
   const courts = [];
   page.on('response', async (response) => {
     if (response.url().endsWith('/challenge') && response.ok()) courts.push((await response.json()).court);
@@ -101,7 +103,14 @@ export async function visit(browser, origin, play, options = {}) {
     await play(visitor);
     if (errors.length) throw new Error(errors.join('\n'));
   } finally {
-    await saveCoverage(page, origin);
+    if (isChromium) await saveCoverage(page, origin);
     await context.close();
   }
+}
+
+/** Open the court and score the way a person does. */
+export async function score(visitor, seed = 9) {
+  await visitor.button.click();
+  const court = await visitor.court();
+  await visitor.shoot(court, humanTrace(court, seeded(seed)));
 }

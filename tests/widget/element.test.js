@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { AGENTS } from '../../docs/site/demo/agents.js';
-import { launch, openSite, visit } from '../browser.js';
+import { launch, openSite, score, visit } from '../browser.js';
 import { humanTrace, seeded } from '../traces.js';
 
 let browser;
@@ -30,12 +30,6 @@ const answerWith = (page, route, change) =>
     const response = await call.fetch();
     await call.fulfill({ response, json: { ...(await response.json()), ...change } });
   });
-
-async function score(visitor, seed = 9) {
-  await visitor.button.click();
-  const court = await visitor.court();
-  await visitor.shoot(court, humanTrace(court, seeded(seed)));
-}
 
 play('a human scores, the form gets a pass, and the server accepts it once', async (visitor) => {
   const { page, button, dialog } = visitor;
