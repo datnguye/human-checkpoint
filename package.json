@@ -1,0 +1,30 @@
+{
+  "name": "human-checkpoint",
+  "version": "0.0.0",
+  "description": "A basketball game instead of a captcha: tells humans from agents by how they pull the ball",
+  "type": "module",
+  "license": "MIT",
+  "repository": "github:datnguye/human-checkpoint",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "files": [
+    "src"
+  ],
+  "exports": {
+    ".": "./src/server/checkpoint.js",
+    "./node": "./src/server/node.js",
+    "./widget": "./src/widget/index.js"
+  },
+  "scripts": {
+    "start": "node demo/serve.js",
+    "lint": "biome ci .",
+    "format": "biome check --write .",
+    "test": "rm -rf coverage && NODE_V8_COVERAGE=coverage/raw node --test 'tests/**/*.test.{js,mjs}' && c8 report --temp-directory coverage/raw --include 'src/**' --all --check-coverage --100"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "c8": "^10.1.3",
+    "playwright": "^1.66.1"
+  }
+}

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="human-checkpoint">
+  <circle cx="64" cy="64" r="56" fill="#f0852d"/>
+  <path d="M64 8v112M8 64h112M25 24c26 22 26 58 0 80M103 24c-26 22-26 58 0 80" fill="none" stroke="#3a1d0b" stroke-width="5"/>
+  <path d="m42 66 16 16 30-34" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
