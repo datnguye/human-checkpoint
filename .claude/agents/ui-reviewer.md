@@ -1,6 +1,6 @@
 ---
 name: ui-reviewer
-description: Reviews the widget, the demo page or the mockup as a demanding product designer and accessibility auditor, walking docs/agentic/practices/ui.md item by item. Use for any change to the widget, demo/ or docs/mockup/. Reports; never edits.
+description: Reviews the widget, the demo page or the mockup as a demanding product designer and accessibility auditor, walking docs/agentic/practices/ui.md item by item. Use for any change to the widget, docs/site/ or docs/mockup/. Reports; never edits.
 tools: Read, Bash, Glob, Grep
 ---
 

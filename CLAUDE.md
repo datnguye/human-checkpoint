@@ -9,7 +9,7 @@ A basketball game instead of a captcha: a Web Component for any page, and a serv
 
 | Command | What it does |
 |---|---|
-| `npm start` | The demo with a real server, on http://localhost:8787 |
+| `npm start` | The docs and the demo, on http://localhost:8000 (needs `uv`) |
 | `npm run lint` | Format and lint (`npm run format` fixes) |
 | `npm test` | Every test, in Node and Chromium, 100% coverage of `src/` (`npx playwright install chromium` once) |
 | `node .claude/hooks/check.mjs` | Script syntax, proposal names, retired terms |
@@ -35,9 +35,9 @@ src/            3 parts: widget → rules ← server
   widget/       index.js, element.js, game.js, scene.js, view.js: what a visitor sees
   rules/        court.js, flight.js, trace.js, motion.js: the game and the verdict, pure
   server/       checkpoint.js, seal.js, ledger.js, node.js: routes, signatures, what's used up
-demo/           the GitHub Pages site, its agents, and serve.js to run it locally
 tests/          mirrors src/; hooks/ tests the hooks
 docs/agentic/   the contract
+docs/site/      the MkDocs site on GitHub Pages; demo/ plays the game and its agents, src links to src/
 docs/mockup/    checkpoint.html, the approved look
 .claude/        hooks/, githooks/, agents/, commands/, skills/, settings.json
 ```

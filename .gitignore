@@ -1,6 +1,6 @@
 node_modules/
 coverage/
-/_site/
+/site/
 /temp/
 .DS_Store
 .claude/settings.local.json

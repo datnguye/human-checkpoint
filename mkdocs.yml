@@ -1,0 +1,32 @@
+site_name: human-checkpoint
+site_description: A basketball game instead of a captcha
+site_url: https://datnguye.github.io/human-checkpoint/
+repo_url: https://github.com/datnguye/human-checkpoint
+repo_name: datnguye/human-checkpoint
+docs_dir: docs/site
+theme:
+  name: material
+  icon: { logo: material/basketball }
+  favicon: logo.svg
+  features: [navigation.tabs, content.code.copy]
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: deep orange
+      accent: deep orange
+      toggle: { icon: material/weather-night, name: Dark mode }
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: deep orange
+      accent: deep orange
+      toggle: { icon: material/weather-sunny, name: Light mode }
+extra_css: [demo/demo.css]
+extra:
+  social:
+    - { icon: simple/buymeacoffee, link: https://www.buymeacoffee.com/datnguye, name: Buy me a coffee }
+markdown_extensions: [admonition, attr_list, tables, pymdownx.superfences, pymdownx.highlight]
+validation: { links: { not_found: warn, anchors: warn } }
+nav:
+  - Play: index.md
+  - Install: install.md
+  - How it works: how-it-works.md

@@ -8,9 +8,9 @@ import { readHookInput } from './hook-input.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const PROPOSAL_NAME = /^(0000-template|\d{8}-[0-9a-f]{4}-[a-z0-9-]+)\.md$/;
-const SCRIPT_DIRS = ['src', 'demo', 'tests', '.claude'];
+const SCRIPT_DIRS = ['src', 'docs/site', 'tests', '.claude'];
 const SCRIPT = /\.(m?js|cjs)$/;
-const TERM_SCAN = ['src', 'demo', 'docs/mockup'];
+const TERM_SCAN = ['src', 'docs/site', 'docs/mockup'];
 const TEXT = /\.(js|html|css|md)$/;
 
 export function filesUnder(root, dirs, pattern) {

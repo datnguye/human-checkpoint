@@ -15,7 +15,7 @@ Continue delivering $ARGUMENTS with the `deliver` skill, picking up from whereve
 - `/lazy:lazy-review` applied
 - `spec-reviewer`: ALIGNED
 - `code-reviewer`: APPROVE, every `practices/code.md` item ✅
-- `ui-reviewer`: SHIP (if `src/widget/`, `demo/` or `docs/mockup/` changed)
+- `ui-reviewer`: SHIP (if `src/widget/`, `docs/site/` or `docs/mockup/` changed)
 - spec-guard clean
 - committed
 

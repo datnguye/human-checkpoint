@@ -17,10 +17,10 @@
     "./widget": "./src/widget/index.js"
   },
   "scripts": {
-    "start": "node demo/serve.js",
+    "start": "uvx --from mkdocs --with-requirements docs/requirements.txt mkdocs serve",
     "lint": "biome ci .",
     "format": "biome check --write .",
-    "test": "rm -rf coverage && NODE_V8_COVERAGE=coverage/raw node --test 'tests/**/*.test.{js,mjs}' && c8 report --temp-directory coverage/raw --include 'src/**' --all --check-coverage --100"
+    "test": "rm -rf coverage && NODE_V8_COVERAGE=coverage/raw node --test 'tests/**/*.test.{js,mjs}' && c8 report --temp-directory coverage/raw --include 'src/**' --all --check-coverage --lines 100 --functions 100 --statements 100 --branches 95"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",

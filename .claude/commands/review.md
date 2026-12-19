@@ -16,7 +16,7 @@ Arguments: `$ARGUMENTS`. The base is the argument that isn't `--fresh` (`HEAD` w
    ```
 
    `Status` is `open`, `fixed (round N)`, or `dropped: <one-line reason>`. Ids are `R<round>-<n>` and never reused.
-2. **Run the reviewers** in parallel, passing each the base and the ledger path: `spec-reviewer` and `code-reviewer`, plus `ui-reviewer` when `src/widget/`, `demo/` or `docs/mockup/` changed. `code-reviewer` walks `docs/agentic/practices/code.md` and `ui-reviewer` walks `docs/agentic/practices/ui.md`, item by item. Each reviewer first re-checks every `open` row of its own area and says `fixed` or `still open` with evidence, never re-raises a `dropped` row without new evidence, and then reports new findings only; `code-reviewer` also re-checks the open `lazy` rows.
+2. **Run the reviewers** in parallel, passing each the base and the ledger path: `spec-reviewer` and `code-reviewer`, plus `ui-reviewer` when `src/widget/`, `docs/site/` or `docs/mockup/` changed. `code-reviewer` walks `docs/agentic/practices/code.md` and `ui-reviewer` walks `docs/agentic/practices/ui.md`, item by item. Each reviewer first re-checks every `open` row of its own area and says `fixed` or `still open` with evidence, never re-raises a `dropped` row without new evidence, and then reports new findings only; `code-reviewer` also re-checks the open `lazy` rows.
 3. Run `/lazy:lazy-review` on the same diff; its findings go in the ledger as reviewer `lazy`.
 4. **Update the ledger.** Increment `Round:`, mark every `open` row the reviewers confirmed as `fixed (round N)`, and add new findings as `open` rows, deduplicated against every row already there.
 5. Report the round:

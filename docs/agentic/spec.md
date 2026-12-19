@@ -25,6 +25,7 @@ human-checkpoint asks a visitor to score one **basket** before a form goes throu
 - When the checkpoint can't be reached, the court closes and the button says so; clicking it tries again.
 - Escape and the close button leave the court. Focus returns to the button.
 - The widget goes back to unverified when the pass expires, and when the form is reset.
+- The button follows the page's light or dark `color-scheme`.
 - Status messages reach screen readers. With reduced motion there is no confetti, trail or stretch.
 - Dragging isn't possible for everyone. The site puts its own other way in (an email link, a support address) in the widget's slot, and the widget always shows it.
 - `transport` is a property that replaces `fetch`, for pages that bring their own.
@@ -79,4 +80,4 @@ No single weak signal blocks a visitor. A quick, straight flick by a human score
 
 ## Demo
 
-A public page shows the widget in a form, plays agents against the checkpoint, and shows which signals each shot fired. GitHub Pages has no server, so there the checkpoint runs inside the page, and the page says so. `npm start` runs the same page with a real server.
+A public page shows the widget in a form, plays agents against the checkpoint, and shows which signals each shot fired. It's part of the documentation, built with MkDocs Material from `docs/site/` and hosted on GitHub Pages ([0006](decisions/0006-mkdocs-site.md)). GitHub Pages has no server, so the checkpoint runs inside the page, and the page says so.
