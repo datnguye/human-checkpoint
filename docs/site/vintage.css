@@ -50,24 +50,12 @@
   box-shadow: none;
 }
 
-.md-container::before {
-  content: "";
-  display: block;
-  height: 18px;
-  background: linear-gradient(
-    var(--poster-mustard) 0 6px,
-    var(--poster-orange) 6px 12px,
-    var(--poster-teal) 12px 18px
-  );
-}
-
 .md-typeset {
   font-size: 0.85rem;
 }
 
 .md-typeset h1,
-.md-typeset h2,
-.md-header__title {
+.md-typeset h2 {
   font-family: "Alfa Slab One", "Rockwell", serif;
   font-weight: 400;
   letter-spacing: 0.01em;
