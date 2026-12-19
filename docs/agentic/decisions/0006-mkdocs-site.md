@@ -9,7 +9,7 @@ The demo needs a public page and the docs need a home. GitHub Pages serves stati
 
 ## Decision
 
-- `docs/site/` is an MkDocs Material site, deployed to GitHub Pages from `main`. The demo is its first page.
+- `docs/site/` is an MkDocs Material site, deployed to GitHub Pages from `main`. The demo is its first page. It looks like a 1970s basketball poster: cream paper, rust and mustard stripes, slab letters.
 - `docs/site/src` is a link to `src/`, so the site runs the real widget and the real checkpoint, in the page.
 
 ## Consequences

@@ -7,7 +7,7 @@ You need two things: the widget in your page and the checkpoint on your server.
 Works in plain HTML, WordPress, React, Vue, or that PHP form nobody dares to touch.
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/gh/datnguye/human-checkpoint@main/src/widget/index.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/gh/datnguye/human-checkpoint@1.0.0/src/widget/index.js"></script>
 
 <form action="/signup" method="post">
   <human-checkpoint name="checkpoint" endpoint="https://your-server/checkpoint" required>
@@ -17,14 +17,14 @@ Works in plain HTML, WordPress, React, Vue, or that PHP form nobody dares to tou
 </form>
 ```
 
-Not everyone can drag a ball, so always put another way in between the tags. In production, replace `@main` with a tag or commit.
+Not everyone can drag a ball, so always put another way in between the tags.
 
 The widget fires `verified` (`event.detail.pass`) and `shot` (`event.detail.outcome`).
 
 ## 2. The server
 
 ```sh
-npm install github:datnguye/human-checkpoint
+npm install github:datnguye/human-checkpoint#1.0.0
 ```
 
 ```js

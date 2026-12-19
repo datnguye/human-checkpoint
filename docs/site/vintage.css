@@ -1,0 +1,125 @@
+@import url("https://fonts.googleapis.com/css2?family=Alfa+Slab+One&display=swap");
+
+:root {
+  --poster-rust: #a63f1b;
+  --poster-orange: #d9772b;
+  --poster-mustard: #e3a72f;
+  --poster-teal: #2f6f6b;
+}
+
+[data-md-color-scheme="vintage"] {
+  color-scheme: light;
+  --poster-ink: #3a2417;
+  --poster-paper: #f5ead0;
+  --poster-card: #fcf5e3;
+  --md-typeset-a-color: #8f3414;
+}
+
+[data-md-color-scheme="slate"] {
+  --poster-ink: #f0e2c2;
+  --poster-paper: #241812;
+  --poster-card: #30211a;
+  --md-typeset-a-color: #f0a45c;
+}
+
+[data-md-color-scheme] {
+  --md-primary-fg-color: var(--poster-rust);
+  --md-primary-fg-color--dark: #7f2e12;
+  --md-primary-bg-color: #fbf1d9;
+  --md-primary-bg-color--light: #f3dfb4;
+  --md-accent-fg-color: var(--poster-teal);
+  --md-default-bg-color: var(--poster-paper);
+  --md-default-fg-color: var(--poster-ink);
+  --md-default-fg-color--light: color-mix(in srgb, var(--poster-ink) 78%, transparent);
+  --md-default-fg-color--lighter: color-mix(in srgb, var(--poster-ink) 45%, transparent);
+  --md-typeset-color: var(--poster-ink);
+  --md-code-bg-color: var(--poster-card);
+  --md-code-fg-color: var(--poster-ink);
+  --md-admonition-bg-color: var(--poster-card);
+  --md-admonition-fg-color: var(--poster-ink);
+  --md-footer-bg-color: #3a2417;
+  --md-footer-bg-color--dark: #2b1a10;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-accent-fg-color: var(--poster-mustard);
+}
+
+.md-header,
+.md-tabs {
+  box-shadow: none;
+}
+
+.md-container::before {
+  content: "";
+  display: block;
+  height: 18px;
+  background: linear-gradient(
+    var(--poster-mustard) 0 6px,
+    var(--poster-orange) 6px 12px,
+    var(--poster-teal) 12px 18px
+  );
+}
+
+.md-typeset {
+  font-size: 0.85rem;
+}
+
+.md-typeset h1,
+.md-typeset h2,
+.md-header__title {
+  font-family: "Alfa Slab One", "Rockwell", serif;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+.md-typeset h1 {
+  color: var(--md-typeset-a-color);
+  text-shadow: 2px 2px 0 color-mix(in srgb, var(--poster-mustard) 55%, transparent);
+}
+
+.md-typeset h2 {
+  color: var(--poster-ink);
+}
+
+.md-typeset .md-button {
+  color: var(--poster-ink);
+  background: var(--poster-card);
+  border: 2px solid var(--poster-ink);
+  border-radius: 4px;
+  box-shadow: 4px 4px 0 var(--poster-mustard);
+}
+
+.md-typeset .md-button--primary,
+.md-typeset .md-button:is(:hover, :focus) {
+  color: #fbf1d9;
+  background: var(--poster-rust);
+  border-color: var(--poster-ink);
+}
+
+.md-typeset .md-button:active {
+  translate: 3px 3px;
+  box-shadow: 1px 1px 0 var(--poster-mustard);
+}
+
+.md-typeset table:not([class]),
+.md-typeset pre > code,
+.md-typeset .admonition,
+.md-typeset .demo {
+  background: var(--poster-card);
+  border: 2px solid var(--poster-ink);
+  border-radius: 4px;
+  box-shadow: 5px 5px 0 color-mix(in srgb, var(--poster-orange) 60%, transparent);
+}
+
+.md-typeset .admonition {
+  border-color: var(--poster-teal);
+}
+
+.md-typeset .admonition-title {
+  background: color-mix(in srgb, var(--poster-teal) 20%, transparent);
+}
+
+.md-typeset .admonition-title::before {
+  background: var(--md-accent-fg-color);
+}
