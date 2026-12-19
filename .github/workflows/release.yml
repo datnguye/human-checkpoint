@@ -1,0 +1,23 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  npm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Update npm for trusted publishing
+        run: npm install -g npm@latest
+      - name: Use the tag as the version
+        run: npm version "$GITHUB_REF_NAME" --no-git-tag-version
+      - run: npm publish --access public

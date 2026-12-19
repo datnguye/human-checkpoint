@@ -4,7 +4,19 @@
   "description": "A basketball game instead of a captcha: tells humans from agents by how they pull the ball",
   "type": "module",
   "license": "MIT",
-  "repository": "github:datnguye/human-checkpoint",
+  "homepage": "https://datnguye.github.io/human-checkpoint/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/datnguye/human-checkpoint.git"
+  },
+  "bugs": "https://github.com/datnguye/human-checkpoint/issues",
+  "keywords": [
+    "captcha",
+    "bot-detection",
+    "web-component",
+    "human-verification",
+    "game"
+  ],
   "engines": {
     "node": ">=22.12"
   },
