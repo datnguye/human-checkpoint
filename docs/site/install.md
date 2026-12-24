@@ -29,7 +29,9 @@ The script comes from jsDelivr, a public CDN. To keep every request on your own 
 
 Not everyone can drag a ball. Whatever you put between the tags is always visible: an email link, a support page, a phone number.
 
-The widget fires `verified` (`event.detail.pass`) and `shot` (`event.detail.outcome`).
+The widget fires `verified` (`event.detail.pass`) and `shot` (`event.detail.outcome`). To send its requests yourself, set its `transport` property to a function like `fetch`; setting it before the script has loaded is fine.
+
+With a content security policy, allow the script's origin in `script-src` and the checkpoint's in `connect-src`. It needs no inline styles, and it's on speaking terms with Trusted Types.
 
 ## 2. The server
 
@@ -48,9 +50,9 @@ const checkpoint = createCheckpoint({
 http.createServer(nodeListener(checkpoint.fetch)).listen(8787);
 ```
 
-The secret needs at least 32 characters: `openssl rand -hex 32`. With Express, use `app.use('/checkpoint', nodeListener(checkpoint.fetch))` before `express.json()`. On Cloudflare Workers, Deno or Bun, `checkpoint.fetch` is the handler.
+The secret needs at least 32 characters: `openssl rand -hex 32`. With Express, use `app.use('/checkpoint', nodeListener(checkpoint.fetch))` before `express.json()`. On Deno or Bun, `checkpoint.fetch` is the handler; cap the body size there yourself (256 KB is plenty), as `nodeListener` already does.
 
-Used passes are remembered in memory, so run **one** server process for the checkpoint.
+Used passes are remembered in memory, so run **one** server process for the checkpoint. That rules out Cloudflare Workers and other hosts that spread requests over many instances: there, a pass could work more than once.
 
 ## 3. Check the pass
 

@@ -18,7 +18,8 @@ export function createSeal(secret) {
       return `${body}.${toHex(await sign(body))}`;
     },
     async open(sealed) {
-      const [body, signature, ...rest] = String(sealed).split('.');
+      if (typeof sealed !== 'string') return null;
+      const [body, signature, ...rest] = sealed.split('.');
       if (rest.length || !SIGNATURE.test(signature)) return null;
       return (await matches(fromHex(signature), body)) ? JSON.parse(atob(body)) : null;
     },

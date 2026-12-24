@@ -30,7 +30,7 @@ export async function openSite() {
     response.setHeader('content-type', isScript ? 'text/javascript' : 'text/html');
     return response.end(isScript ? fs.readFileSync(path.join(ROOT, request.url)) : FORM);
   });
-  await once(server.listen(0), 'listening');
+  await once(server.listen(0, 'localhost'), 'listening');
   return { checkpoint, origin: `http://localhost:${server.address().port}`, close: () => server.close() };
 }
 

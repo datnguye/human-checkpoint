@@ -7,17 +7,19 @@ import { readHookInput } from './hook-input.mjs';
 
 const CONTRACT = ['docs/agentic/spec.md', 'docs/agentic/ontology.md', 'docs/agentic/decisions/', 'docs/agentic/proposals/'];
 
-export function gitLines(args, run) {
+/** The NUL-separated entries git prints; a failing git stops the guard instead of passing it. */
+export function gitEntries(args, run) {
   const result = run('git', args);
-  return result.status === 0 ? result.stdout.split('\n').filter(Boolean) : [];
+  if (result.status !== 0) throw new Error(`git ${args.join(' ')} failed: ${result.stderr}`);
+  return result.stdout.split('\0').filter(Boolean);
 }
 
 /** Every path changed in the working tree, plus every path changed since `base` when given. */
 export function changedFiles(base, run) {
-  const files = new Set(gitLines(['status', '--porcelain', '--untracked-files=all'], run).map((line) => line.slice(3).split(' -> ').at(-1)));
+  const files = new Set(gitEntries(['status', '--porcelain', '-z', '--no-renames', '--untracked-files=all'], run).map((entry) => entry.slice(3)));
   if (base) {
-    const fork = gitLines(['merge-base', base, 'HEAD'], run);
-    gitLines(['diff', '--name-only', ...fork.slice(0, 1)], run).forEach((f) => files.add(f));
+    const [fork] = gitEntries(['merge-base', base, 'HEAD'], run);
+    gitEntries(['diff', '--name-only', '-z', '--no-renames', fork.trim()], run).forEach((f) => files.add(f));
   }
   return files;
 }

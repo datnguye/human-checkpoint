@@ -10,13 +10,13 @@ The widget must work in any page: WordPress, React, a 2009 PHP form. A React or 
 ## Decision
 
 - The widget is one custom element, `<human-checkpoint>`, in plain JavaScript modules with no dependencies and no build step. npm carries the source files as they are, and jsDelivr serves them from there. A GitHub release publishes to npm, with the tag as the version.
-- Its styles live in shadow DOM, so neither side can break the other's.
+- Its styles are a constructed stylesheet in shadow DOM, so a content security policy without inline styles doesn't block them, and its elements are made without `innerHTML`, so Trusted Types don't either; neither side can break the other's.
 - It's form-associated: the pass travels with the form like any other field.
 - The game is drawn on one canvas inside a modal `<dialog>`, which gives the top layer, the focus trap and Escape for free.
 
 ## Consequences
 
-One script tag and one element on any site. A strict content security policy must allow the script's origin. No frameworks, sprites or physics libraries.
+One script tag and one element on any site. A strict content security policy must allow the script's origin and the checkpoint's. No frameworks, sprites or physics libraries.
 
 ## Revisit when
 

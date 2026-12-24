@@ -6,7 +6,7 @@ The contract comes first, the mockup shows it, the code follows, and tests prove
 2. **Show:** `/mockup <change>` when a person will see it.
 3. **Build:** `/build <proposal>`, tests first.
 4. **Check and review:** `/verify`, then `/review`.
-5. **Ship:** `/ship` commits one conventional line and asks before pushing.
+5. **Ship:** `/ship` commits one conventional line and asks before pushing. Merge commits need a conventional subject too.
 
 A pure refactor skips step 1; say so in the pull request.
 

@@ -30,6 +30,13 @@ test('no pull, a weak pull and a wrong way pull miss', () => {
   }
 });
 
+test('a ball that came up through the net counts when it falls back in', () => {
+  const { path, basket } = fly({ x: 118.7, y: 703 }, { x: 335.4, y: 289.8 }, { x: -105, y: 204 });
+  const up = path.findIndex(({ y }) => y < 289.8);
+  assert.ok(Math.abs(path[up].x - 335.4) < RIM_RADIUS);
+  assert.ok(basket > up);
+});
+
 test('a ball on the near rim bounces back up and misses', () => {
   const { path, basket, hits } = landing(-RIM_RADIUS - 10);
   assert.equal(basket, -1);
