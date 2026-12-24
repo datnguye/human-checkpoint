@@ -12,7 +12,7 @@ Browser agents drag with a handful of events, often in a straight line at a cons
 - The server recomputes the flight and scores the trace with weighted, named signals. Facts no human can produce weigh 100; habits weigh less, so it takes at least 2.
 - The random hoop and ball make a recorded shot useless on the next challenge.
 - The time between challenge and shot is measured on the server.
-- Nothing but pointer samples around one shot is collected, and nothing is kept.
+- Nothing but the shape of the window, the pointer samples around one shot, the pointer type, and the browser's trusted and `webdriver` flags is collected, and nothing is kept.
 
 ## Consequences
 

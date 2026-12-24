@@ -12,7 +12,7 @@ async function answer(fetch, incoming, outgoing) {
     chunks.push(chunk);
   }
   const { method, url, headers } = incoming;
-  const request = new Request(new URL(url, 'http://localhost'), {
+  const request = new Request(new URL(url.replace(/^\/+/, '/'), 'http://localhost'), {
     method,
     headers: { authorization: headers.authorization ?? '' },
     body: size ? Buffer.concat(chunks) : undefined,

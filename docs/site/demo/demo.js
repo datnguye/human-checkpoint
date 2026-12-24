@@ -26,7 +26,7 @@ const CLUES = {
 const SHOWN = 3;
 
 function cluesOf(signals) {
-  if (!signals) return 'a miss is not judged';
+  if (!signals) return 'not judged';
   if (!signals.length) return 'nothing';
   const more = signals.length > SHOWN ? `, and ${signals.length - SHOWN} more` : '';
   const clues = signals.slice(0, SHOWN).map((signal) => CLUES[signal]);
@@ -38,7 +38,7 @@ function log(who, { outcome, signals }) {
   const row = rows.insertRow(0);
   for (const text of [who, outcome, clues]) row.insertCell().textContent = text;
   rows.parentElement.hidden = false;
-  latest.textContent = `${who}: ${outcome}. What gave it away: ${clues}.`;
+  latest.textContent = `${who}: ${outcome}.${signals?.length ? ` What gave it away: ${clues}.` : ''}`;
 }
 
 async function ask(route, body) {

@@ -120,6 +120,7 @@ for (const [name, route, body] of [
   ['a missing aspect', 'challenge', {}],
   ['a negative aspect', 'challenge', { aspect: -1 }],
   ['a forged challenge', 'shot', { challenge: 'e30.00' }],
+  ['a challenge that refuses to be text', 'shot', { challenge: { toString: 1, valueOf: 1 } }],
 ]) {
   test(`400 for ${name}`, async () => assert.equal((await setUp().send(route, body)).status, 400));
 }
@@ -154,6 +155,14 @@ test('verify over HTTP needs the secret', async () => {
   assert.equal((await as('Bearer wrong')).status, 401);
   assert.deepEqual(await (await as(`Bearer ${SECRET}`)).json(), { success: true });
   assert.deepEqual(await (await as(`Bearer ${SECRET}`)).json(), { success: false });
+});
+
+test('verify finds no valid pass in a malformed body', async () => {
+  const { send } = setUp();
+  for (const body of ['{', 'null', {}, { pass: 5 }]) {
+    const answer = await send('verify', body, { headers: { authorization: `Bearer ${SECRET}` } });
+    assert.deepEqual([answer.status, await answer.json()], [200, { success: false }]);
+  }
 });
 
 test('widgets may call from any origin, browsers may not verify', async () => {

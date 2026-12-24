@@ -32,6 +32,12 @@ test('passes a request without a body', async () => {
   assert.equal(await (await fetch(`${origin}/b`)).text(), 'GET /b ');
 });
 
+test('a path with a doubled slash is still a path', async () => {
+  const socket = net.connect(server.address().port, 'localhost');
+  socket.write('GET //challenge HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n');
+  assert.match(Buffer.concat(await socket.toArray()).toString(), /GET \/challenge /);
+});
+
 test('413 over 256 KB', async () => {
   const answer = await fetch(origin, { method: 'POST', body: 'x'.repeat(256 * 1024 + 1) });
   assert.equal(answer.status, 413);

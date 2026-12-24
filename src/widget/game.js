@@ -13,6 +13,7 @@ const PREVIEW_EVERY = 11;
 const TRAIL_EVERY = 8;
 const ROUND = { angle: 0, amount: 0 };
 
+const isWide = () => innerWidth > innerHeight;
 const lerp = (from, to, s) => from + (to - from) * s;
 const every = (points, count) => points.filter((_, i) => i > 0 && i % count === 0);
 
@@ -27,12 +28,14 @@ export class Game {
   #calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   #challenge;
   #court;
+  #wide;
   #approach = [];
   #pull = [];
   #trusted = true;
   #flight = null;
   #cheering = null;
   #won = null;
+  #unseen = null;
   #shoot;
 
   constructor({ dialog, ask, onShot }) {
@@ -59,10 +62,14 @@ export class Game {
     ]) {
       this.#canvas.addEventListener(type, listener, { signal });
     }
-    this.#phase = 'waiting';
+    addEventListener('resize', this.#replaceTurnedCourt, { signal });
+    this.#canvas.width = 0;
     this.#dialog.showModal();
     const left = new Promise((resolve) => {
-      signal.addEventListener('abort', () => resolve(this.#won));
+      signal.addEventListener('abort', () => {
+        if (this.#unseen) this.#onShot(this.#unseen);
+        resolve(this.#won);
+      });
     });
     try {
       return await Promise.race([this.#playUntilBasket(), left]);
@@ -95,11 +102,16 @@ export class Game {
     await this.#newChallenge('Pull back, aim, let go');
     requestAnimationFrame(this.#draw);
     while (!this.#left) {
-      const answer = await this.#nextShot();
+      const pointer = await this.#nextPull();
+      if (pointer === null) {
+        await this.#newChallenge('The window turned. Here is a new court');
+        continue;
+      }
+      const answer = await this.#nextShot(pointer);
       if (this.#left) return;
+      this.#unseen = null;
       this.#onShot(answer);
       if (answer.outcome === 'basket') {
-        this.#won = answer;
         await this.#cheer();
         return answer;
       }
@@ -116,6 +128,9 @@ export class Game {
   }
 
   async #newChallenge(message) {
+    this.#phase = 'waiting';
+    this.#status.textContent = 'Setting up the court…';
+    this.#wide = isWide();
     const { challenge, court } = await this.#ask('challenge', { aspect: innerWidth / innerHeight });
     if (this.#left) return;
     this.#challenge = challenge;
@@ -132,10 +147,27 @@ export class Game {
     this.#phase = 'ready';
   }
 
-  async #nextShot() {
-    const pointer = await new Promise((resolve) => {
+  /** Resolves to the pointer's type, or to null when the window turned and the court no longer fits it. */
+  #nextPull() {
+    return new Promise((resolve) => {
       this.#shoot = resolve;
+      this.#replaceTurnedCourt();
     });
+  }
+
+  #replaceTurnedCourt = () => {
+    if (this.#phase === 'ready' && isWide() !== this.#wide) this.#shoot(null);
+  };
+
+  async #askForVerdict(trace) {
+    const answer = await this.#ask('shot', { challenge: this.#challenge, trace });
+    if (this.#left) return answer;
+    this.#unseen = answer;
+    if (answer.outcome === 'basket') this.#won = answer;
+    return answer;
+  }
+
+  async #nextShot(pointer) {
     const trace = {
       approach: this.#approach,
       pull: this.#pull,
@@ -149,7 +181,7 @@ export class Game {
       this.#flight = { ...fly(this.#court.ball, this.#court.hoop, pull), start: performance.now(), landed: resolve };
     });
     this.#phase = 'flying';
-    const [answer] = await Promise.all([this.#ask('shot', { challenge: this.#challenge, trace }), landed]);
+    const [answer] = await Promise.all([this.#askForVerdict(trace), landed]);
     return answer;
   }
 
@@ -175,7 +207,7 @@ export class Game {
   }
 
   #grab = (event) => {
-    if (this.#phase !== 'ready' || !event.isPrimary) return;
+    if (this.#phase !== 'ready' || !event.isPrimary || event.button !== 0) return;
     const sample = this.#sample(event);
     const { x, y } = this.#court.ball;
     if (Math.hypot(sample[0] - x, sample[1] - y) > GRAB_RADIUS) return;
@@ -209,6 +241,7 @@ export class Game {
     this.#travel(...this.#pull);
     this.#pull = [];
     this.#phase = 'ready';
+    this.#replaceTurnedCourt();
   };
 
   #draw = (now) => {
@@ -217,9 +250,11 @@ export class Game {
     const sharpness = devicePixelRatio;
     this.#canvas.width = innerWidth * sharpness;
     this.#canvas.height = innerHeight * sharpness;
-    const ctx = this.#canvas.getContext('2d');
-    ctx.setTransform(scale * sharpness, 0, 0, scale * sharpness, left * sharpness, top * sharpness);
-    drawScene(ctx, this.#flight ? this.#flying(now) : this.#aiming());
+    if (this.#phase !== 'waiting') {
+      const ctx = this.#canvas.getContext('2d');
+      ctx.setTransform(scale * sharpness, 0, 0, scale * sharpness, left * sharpness, top * sharpness);
+      drawScene(ctx, this.#flight ? this.#flying(now) : this.#aiming());
+    }
     requestAnimationFrame(this.#draw);
   };
 

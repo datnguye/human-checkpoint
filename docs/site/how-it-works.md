@@ -27,6 +27,6 @@ hide: [navigation]
 
 ## Privacy
 
-Only pointer samples around one shot are sent, and only to your own server, which drops them after the verdict. No cookies, no fingerprints.
+The widget sends the shape of the window, the pointer samples around one shot, the pointer type (mouse, touch or pen), and whether the browser calls the events trusted and itself automated. It all goes only to your own server, which drops it after the verdict. No cookies, no fingerprints.
 
 The widget's script is a separate matter: loaded from jsDelivr, the CDN sees the visitor's IP address, as any CDN does. [Host it yourself](install.md#1-the-page) to avoid that. This documentation site also loads its fonts from Google.

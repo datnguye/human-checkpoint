@@ -3,9 +3,9 @@ import { BOARD, sideOf } from '../rules/flight.js';
 
 const ORANGE = '#f0852d';
 const DARK = '#3a1d0b';
-const RED = '#e2502c';
-const WOOD = '#a8692f';
-const BAND = '#4a2412';
+const RED = '#f0653f';
+const WOOD = '#c98647';
+const BAND = '#d9b48a';
 const CONFETTI = ['#f0852d', '#ffd166', '#62cf8c', '#6db3ff', '#ff8fa3'];
 const FORK = 50;
 

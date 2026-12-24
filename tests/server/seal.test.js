@@ -10,7 +10,18 @@ test('refuses what it did not seal', async () => {
   const sealed = await seal({ id: 'x' });
   const [body, signature] = sealed.split('.');
   const other = await createSeal('b'.repeat(32)).seal({ id: 'x' });
-  for (const text of [other, `${btoa('{"id":"y"}')}.${signature}`, body, `${sealed}.x`, `${body}.zz`, '', null, {}]) {
+  for (const text of [
+    other,
+    `${btoa('{"id":"y"}')}.${signature}`,
+    body,
+    `${sealed}.x`,
+    `${body}.zz`,
+    '',
+    null,
+    {},
+    { toString: 1 },
+    [sealed],
+  ]) {
     assert.equal(await open(text), null);
   }
 });

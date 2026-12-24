@@ -7,10 +7,12 @@ import { readHookInput } from './hook-input.mjs';
 const SUBJECT = /^(feat|fix|docs|test|chore|refactor|perf|build|ci)(\([a-z0-9-]+\))?!?: [a-z0-9`]/;
 const TRAILER = /^Co-Authored-By: .+ <.+>$/;
 const MAX_SUBJECT = 72;
+/** Where `git commit -v` starts the diff it shows but doesn't commit. */
+const SCISSORS = /^# -+ >8 -+$/m;
 const HEREDOC = /^\$\(cat <<'?(\w+)'?\n([\s\S]*?)\n\1\n?\)$/;
 
 export function messageProblems(message) {
-  const lines = message.trim().split('\n').filter((line) => !line.startsWith('#'));
+  const lines = message.split(SCISSORS)[0].trim().split('\n').filter((line) => !line.startsWith('#'));
   if (!lines.length || !lines[0]) return ['commit message is empty'];
   const [subject, ...rest] = lines;
   const problems = [];
@@ -25,48 +27,53 @@ export function unwrap(message) {
   return match ? match[2] : message;
 }
 
-/** Split a shell command into words the way a POSIX shell quotes them; null on an unclosed quote. */
-export function shellWords(command) {
-  const words = [];
+/** Split a shell line into commands, and those into words, the way a POSIX shell quotes them; [] on an unclosed quote. */
+export function shellCommands(line) {
+  const commands = [[]];
   let word = null;
   let quote = null;
-  for (let i = 0; i < command.length; i += 1) {
-    const c = command[i];
+  const endWord = () => {
+    if (word !== null) commands.at(-1).push(word);
+    word = null;
+  };
+  for (let i = 0; i < line.length; i += 1) {
+    const c = line[i];
     if (quote === "'") {
       if (c === "'") quote = null;
       else word += c;
     } else if (quote === '"') {
       if (c === '"') quote = null;
-      else if (c === '\\' && '\\"$`\n'.includes(command[i + 1])) word += command[++i];
+      else if (c === '\\' && '\\"$`\n'.includes(line[i + 1])) word += line[++i];
       else word += c;
-    } else if (/\s/.test(c)) {
-      if (word !== null) words.push(word);
-      word = null;
+    } else if (/[\s;&|]/.test(c)) {
+      endWord();
+      if (/[\n;&|]/.test(c)) commands.push([]);
     } else {
       word ??= '';
       if (c === "'" || c === '"') quote = c;
-      else if (c === '\\') word += command[++i] ?? '';
+      else if (c === '\\') word += line[++i] ?? '';
       else word += c;
     }
   }
-  if (quote) return null;
-  if (word !== null) words.push(word);
-  return words;
+  if (quote) return [];
+  endWord();
+  return commands.filter((words) => words.length);
 }
 
-/** The -m message of a `git commit` command, or null when it is not one or has none. */
-export function commitMessage(command) {
-  const words = shellWords(command);
-  if (!words || !words.some((w, i) => w === 'git' && words[i + 1] === 'commit')) return null;
-  const parts = words.slice(0, -1).flatMap((w, i) => (w === '-m' || w === '--message' ? [words[i + 1]] : []));
-  return parts.length ? parts.map(unwrap).join('\n\n') : null;
+/** The -m message of every `git commit` in a shell line that has one. */
+export function commitMessages(line) {
+  return shellCommands(line).flatMap((words) => {
+    if (!words.some((w, i) => w === 'git' && words[i + 1] === 'commit')) return [];
+    const parts = words.slice(0, -1).flatMap((w, i) => (w === '-m' || w === '--message' ? [words[i + 1]] : []));
+    return parts.length ? [parts.map(unwrap).join('\n\n')] : [];
+  });
 }
 
 /** 0 when fine; 2 blocks the hook, 1 rejects the commit-msg file. */
 export function main(argv, { stdin, readFile, stderr }) {
   const hook = argv.includes('--hook');
-  const message = hook ? commitMessage(readHookInput(stdin()).tool_input?.command ?? '') : readFile(argv[0]);
-  const problems = message === null ? [] : messageProblems(message);
+  const messages = hook ? commitMessages(readHookInput(stdin()).tool_input?.command ?? '') : [readFile(argv[0])];
+  const problems = messages.flatMap(messageProblems);
   problems.forEach((p) => stderr(p));
   if (!problems.length) return 0;
   return hook ? 2 : 1;
